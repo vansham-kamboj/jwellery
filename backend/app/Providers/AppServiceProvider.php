@@ -26,7 +26,8 @@ class AppServiceProvider extends ServiceProvider
             URL::forceScheme('https');
         }
 
-        RateLimiter::for('api-read', fn (Request $r) => Limit::perMinute(120)->by($r->ip()));
+        // Reads are cheap and many visitors can share one address (shop wifi, mobile networks): keep the limit high so none of them is turned away.
+        RateLimiter::for('api-read', fn (Request $r) => Limit::perMinute(600)->by($r->ip()));
         RateLimiter::for('api-write', fn (Request $r) => [Limit::perMinute(6)->by($r->ip()), Limit::perDay(60)->by($r->ip())]);
         RateLimiter::for('admin-login', fn (Request $r) => Limit::perMinute(5)->by(strtolower((string) $r->input('email')).'|'.$r->ip()));
 

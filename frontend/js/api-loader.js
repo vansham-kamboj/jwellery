@@ -55,6 +55,7 @@
       const sig = JSON.stringify(list.data);
       if (sig === lastProducts) return;
       lastProducts = sig;
+      saveCache(window.AVYA_API.site, list.data);
       PRODUCTS.length = 0;
       PRODUCTS.push(...list.data.map(toProduct));
       window.dispatchEvent(new Event('avya:products'));   // js/app.js redraws the page
@@ -63,23 +64,89 @@
   setInterval(refreshProducts, 30000);
   document.addEventListener('visibilitychange', refreshProducts);
 
-  async function connect() {
-    const base = ((window.AVYA_ENV || {}).AVYA_API_URL || '').replace(/\/+$/, '');
-    if (!base) return;
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 15000);
-    const get = path => fetch(base + path, { signal: ctrl.signal, headers: { Accept: 'application/json' } })
-      .then(r => { if (!r.ok) throw new Error(path + ' â†’ ' + r.status); return r.json(); });
+  /* The last good copy of the store, kept in the visitor's browser. If the store can't be reached for a moment
+     (a busy server, a rate limit, a weak signal) the shop opens from this copy and refreshes itself a few seconds
+     later, instead of showing "We'll be right back". Anything older than 12 hours is ignored. */
+  const CACHE_KEY = 'avya.catalogue.v1';
+  const CACHE_MAX_AGE = 12 * 3600 * 1000;
+  function saveCache(site, data) {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), site, data })); } catch (e) { /* storage full or blocked */ }
+  }
+  function readCache() {
     try {
-      const [site, list] = await Promise.all([get('/site'), get('/products?full=1&per_page=500')]);
-      site.finishes.forEach(f => { const k = keyOf(f); SW[k] = f.swatch_hex; FINISH_OF[k] = f.name; });
-      PRODUCTS.length = 0;
-      PRODUCTS.push(...list.data.map(toProduct));
-      lastProducts = JSON.stringify(list.data);
-      window.AVYA_API = { base, site };
+      const c = JSON.parse(localStorage.getItem(CACHE_KEY));
+      if (c && c.site && Array.isArray(c.data) && Date.now() - c.t < CACHE_MAX_AGE) return c;
+    } catch (e) { /* nothing usable saved */ }
+    return null;
+  }
+  function apply(base, site, data) {
+    site.finishes.forEach(f => { const k = keyOf(f); SW[k] = f.swatch_hex; FINISH_OF[k] = f.name; });
+    PRODUCTS.length = 0;
+    PRODUCTS.push(...data.map(toProduct));
+    lastProducts = JSON.stringify(data);
+    window.AVYA_API = { base, site };
+  }
+
+  async function fetchStore(base) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 20000);
+    const get = path => fetch(base + path, { signal: ctrl.signal, headers: { Accept: 'application/json' } })
+      .then(r => {
+        if (!r.ok) {
+          const err = new Error(path + ' answered ' + r.status);
+          err.status = r.status;
+          err.retryAfter = Number(r.headers.get('Retry-After')) || 0;
+          throw err;
+        }
+        return r.json();
+      });
+    try {
+      return await Promise.all([get('/site'), get('/products?full=1&per_page=500')]);
     } finally {
       clearTimeout(timer);
     }
+  }
+
+  /* avyajewels.ca and www.avyajewels.ca are the same shop, but the configured API address names only one of them.
+     A visitor on the other one would be calling a different site, and the browser blocks that (CORS) — which showed
+     the "We'll be right back" page to everyone who arrived through www. So the API is always called on the page's own address. */
+  function apiBase(configured) {
+    try {
+      const u = new URL(configured, location.href);
+      const bare = h => h.replace(/^www\./i, '').toLowerCase();
+      if (bare(u.hostname) === bare(location.hostname) && u.hostname.toLowerCase() !== location.hostname.toLowerCase()) {
+        return location.origin + u.pathname.replace(/\/+$/, '');
+      }
+    } catch (e) { /* not a full address: use it as written */ }
+    return configured;
+  }
+
+  async function connect() {
+    const configured = ((window.AVYA_ENV || {}).AVYA_API_URL || '').replace(/\/+$/, '');
+    if (!configured) return;
+    const base = apiBase(configured);
+    let lastError;
+    const cached = readCache();
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const [site, list] = await fetchStore(base);
+        apply(base, site, list.data);
+        saveCache(site, list.data);
+        return;
+      } catch (e) {
+        lastError = e;
+        if (cached && e.status === 429) break;   // told to slow down: open from the saved copy right away
+        // With a saved copy there is no reason to keep the visitor waiting; without one, give the store a few seconds.
+        if (attempt < 2) await new Promise(r => setTimeout(r, cached ? 700 : Math.min(e.retryAfter * 1000 || 0, 6000) || 1500 * (attempt + 1)));
+      }
+    }
+    if (cached) {
+      console.warn('Store API unavailable — showing the last saved copy for now.', lastError);
+      apply(base, cached.site, cached.data);
+      setTimeout(refreshProducts, 8000);      // pick up the live catalogue as soon as the store answers
+      return;
+    }
+    throw lastError;
   }
 
   const env = document.createElement('script');

@@ -20,7 +20,28 @@ return [
     'allowed_methods' => ['GET', 'POST', 'OPTIONS'],
 
     // Only the storefront sites listed in FRONTEND_URLS (.env) may call the API from a browser.
-    'allowed_origins' => array_values(array_filter(array_map('trim', explode(',', (string) env('FRONTEND_URLS'))))),
+    // FRONTEND_URLS plus the site's own address (APP_URL), each also with and without "www." — the shop opens on both,
+    // and a missing twin makes the browser block the storefront's calls (the "We'll be right back" page).
+    'allowed_origins' => (function () {
+        $listed = array_filter(array_map('trim', explode(',', (string) env('FRONTEND_URLS'))));
+        $app = parse_url((string) env('APP_URL'));
+        if (! empty($app['host'])) {
+            $listed[] = ($app['scheme'] ?? 'https').'://'.$app['host'].(isset($app['port']) ? ':'.$app['port'] : '');
+        }
+        $out = [];
+        foreach ($listed as $origin) {
+            $out[] = rtrim($origin, '/');
+            $p = parse_url($origin);
+            $host = $p['host'] ?? '';
+            // Only real domain names get a twin (not localhost or an IP address).
+            if (substr_count($host, '.') >= 1 && ! filter_var($host, FILTER_VALIDATE_IP)) {
+                $twin = str_starts_with($host, 'www.') ? substr($host, 4) : 'www.'.$host;
+                $out[] = ($p['scheme'] ?? 'https').'://'.$twin.(isset($p['port']) ? ':'.$p['port'] : '');
+            }
+        }
+
+        return array_values(array_unique($out));
+    })(),
 
     'allowed_origins_patterns' => [],
 
