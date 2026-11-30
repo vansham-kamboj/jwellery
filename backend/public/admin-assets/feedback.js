@@ -172,7 +172,7 @@
       if (xhr.status >= 500) return fail('The server hit a problem (error ' + xhr.status + '). Nothing was saved — please try again.');
       const type = xhr.getResponseHeader('Content-Type') || '';
       if (!/html/i.test(type)) return fail('Unexpected reply from the server. Reload the page to check whether it saved.');
-      const target = xhr.responseURL && xhr.responseURL !== form.action ? xhr.responseURL : location.href;
+      const target = xhr.responseURL || location.href;   // where the server sent us after saving (can equal the form address, e.g. add then list)
       const page = new DOMParser().parseFromString(xhr.responseText, 'text/html');
       const problems = [...new Set([...page.querySelectorAll('.err')].map(e => e.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean))];
       if (page.querySelector('.flash.error') || problems.length) {

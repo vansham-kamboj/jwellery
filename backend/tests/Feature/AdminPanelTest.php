@@ -214,4 +214,39 @@ class AdminPanelTest extends TestCase
         // It counts as a sale on the dashboard.
         $this->get('/admin?period=all')->assertViewHas('stats', fn ($s) => $s['sales'] == 420.5 && $s['salesCount'] === 2);
     }
+
+    public function test_home_page_videos_upload_show_in_the_api_and_delete(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin);
+        foreach (['/admin/homepage-videos', '/admin/homepage-videos/create'] as $url) {
+            $this->get($url)->assertOk();
+        }
+
+        // Only video files are accepted, and one is required.
+        $this->post('/admin/homepage-videos', ['title' => 'x'])->assertSessionHasErrors('video_file');
+        $this->post('/admin/homepage-videos', ['video_file' => UploadedFile::fake()->image('a.jpg')])->assertSessionHasErrors('video_file');
+
+        $this->post('/admin/homepage-videos', [
+            'video_file' => UploadedFile::fake()->create('studio.mp4', 2048, 'video/mp4'), 'title' => 'Our <studio>', 'is_active' => 1, 'sort_order' => 1,
+        ])->assertRedirect('/admin/homepage-videos');
+        $v = \App\Models\HomeVideo::first();
+        $this->assertStringStartsWith('videos/', $v->path);
+        Storage::disk('public')->assertExists($v->path);
+
+        // The store API hands it to the home page, with the title escaped.
+        $site = $this->getJson('/api/site')->assertOk()->json('videos');
+        $this->assertCount(1, $site);
+        $this->assertSame('Our &lt;studio&gt;', $site[0]['title']);
+        $this->assertStringEndsWith('/uploads/'.$v->path, $site[0]['url']);
+
+        // Hidden videos are not sent.
+        $this->put('/admin/homepage-videos/'.$v->id, ['title' => 'Our studio', 'sort_order' => 1])->assertRedirect();
+        $this->assertSame([], $this->getJson('/api/site')->json('videos'));
+
+        $path = $v->fresh()->path;
+        $this->delete('/admin/homepage-videos/'.$v->id)->assertRedirect();
+        Storage::disk('public')->assertMissing($path);
+        $this->assertSame(0, \App\Models\HomeVideo::count());
+    }
 }

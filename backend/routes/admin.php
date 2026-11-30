@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CatalogController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\HeroSlideController;
+use App\Http\Controllers\Admin\HomeVideoController;
 use App\Http\Controllers\Admin\InboxController;
 use App\Http\Controllers\Admin\ManualOrderController;
 use App\Http\Controllers\Admin\OfferController;
@@ -48,6 +49,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('finishes/{finish}', [CatalogController::class, 'deleteFinish'])->name('finishes.destroy');
 
     Route::resource('homepage-slides', HeroSlideController::class)->except('show')->parameters(['homepage-slides' => 'heroSlide']);
+    Route::resource('homepage-videos', HomeVideoController::class)->except('show')->parameters(['homepage-videos' => 'homeVideo']);
     Route::resource('offers', OfferController::class)->except('show');
     Route::resource('reviews', ReviewController::class)->except('show');
 

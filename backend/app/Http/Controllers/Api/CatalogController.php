@@ -7,6 +7,7 @@ use App\Http\Resources\ProductResource;
 use App\Models\Category;
 use App\Models\Finish;
 use App\Models\HeroSlide;
+use App\Models\HomeVideo;
 use App\Models\Product;
 use App\Models\Review;
 use App\Services\SpotPrices;
@@ -28,6 +29,8 @@ class CatalogController extends Controller
             // Home-page photo banner, set in Admin → Homepage slides (empty list = no banner).
             // Until "Run database updates" has created the table, null tells the storefront to use its built-in slides.
             'slides' => Schema::hasTable('hero_slides') ? HeroSlide::visibleList()->map->toPublic()->values() : null,
+            // Home-page videos, set in Admin → Homepage videos. Home page only; products never show them.
+            'videos' => Schema::hasTable('home_videos') ? HomeVideo::visibleList()->map->toPublic()->values() : [],
             // Home-page reviews; empty until the team adds real ones in Admin → Reviews.
             'reviews' => Review::visible()->where('is_featured', true)->with('product:id,slug,name')->limit(12)->get()->map->toPublic(),
         ]);

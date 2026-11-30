@@ -783,6 +783,19 @@
     </section>`;
   }
 
+  /* Home-page videos (Admin → Homepage videos). Home page only. Each one starts when pressed, with the browser's own controls;
+     the first frame shows until then. Titles are already escaped by the server; no list means no section. */
+  const homeVideos = () => { const v = window.AVYA_API && window.AVYA_API.site && window.AVYA_API.site.videos; return Array.isArray(v) ? v : []; };
+  function videosBlock() {
+    const list = homeVideos();
+    if (!list.length) return '';
+    return `<section class="iv-videos" aria-label="Videos">
+      <div class="iv-videos-grid n${Math.min(list.length, 3)}">${list.map(v => `<figure class="iv-vid">
+        <video src="${v.url}#t=0.1" controls playsinline preload="metadata" ${v.title ? `aria-label="${v.title}"` : ''}></video>
+        ${v.title ? `<figcaption>${v.title}</figcaption>` : ''}</figure>`).join('')}</div>
+    </section>`;
+  }
+
   function groupCard(g) {
     const pics = REAL().filter(p => inFilter(p, g.key));
     const cover = pics.find(p => !p.bullion && p.sw.includes('rosetone')) || pics[0];
@@ -818,6 +831,8 @@
         <div class="iv-tabs" role="tablist">${Object.keys(tabs).map(t => `<button role="tab" aria-selected="${t === tab}" class="${t === tab ? 'on' : ''}" data-act="homeTab" data-arg="${t}">${t}</button>`).join('')}</div></div>
       <div class="iv-band-grid">${picks.map(bandCard).join('')}</div>
     </section>
+
+    ${videosBlock()}
 
     <section class="iv-bespoke" id="bullion">
       <div class="iv-img iv-bespoke-img">${photo(bar.img2 || bar.img, bar.name)}</div>
@@ -1466,7 +1481,10 @@
     if (Math.abs(dx) > 45) { heroTouched = Date.now(); heroShow(heroAt + (dx < 0 ? 1 : -1)); }
   });
   // Fresh product data from the store API (js/api-loader.js): redraw, except mid-checkout.
-  window.addEventListener('avya:products', () => { if (state.route !== 'checkout' && state.zoom == null) set({}); });
+  window.addEventListener('avya:products', () => {
+    if (document.querySelector('.iv-vid video') && [...document.querySelectorAll('.iv-vid video')].some(v => !v.paused)) return;   // don't cut a playing video
+    if (state.route !== 'checkout' && state.zoom == null) set({});
+  });
 
   /* Search overlay */
   let fromSearch = false;
