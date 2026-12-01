@@ -52,6 +52,7 @@ class SettingsController extends Controller
             'social_youtube' => 'nullable|url|max:200',
             'social_x' => 'nullable|url|max:200',
             'social_facebook' => 'nullable|url|max:200',
+            'social_tiktok' => 'nullable|url|max:200',
             'order_prefix' => 'required|alpha|max:6',
             'gift_wrap_fee' => 'required|numeric|min:0',
             'gift_wrap_min' => 'required|numeric|min:0',

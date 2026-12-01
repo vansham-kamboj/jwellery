@@ -57,6 +57,7 @@ class Settings
                 'youtube' => $s['social_youtube'],
                 'x' => $s['social_x'],
                 'facebook' => $s['social_facebook'],
+                'tiktok' => $s['social_tiktok'] ?? null,
             ]),
             'gift_wrap_fee' => (float) $s['gift_wrap_fee'],
             'gift_wrap_min' => (float) $s['gift_wrap_min'],

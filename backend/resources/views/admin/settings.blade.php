@@ -26,7 +26,7 @@
 
             <section class="card card-pad grid" style="gap:14px">
                 <h3>Social links</h3>
-                @foreach (['social_instagram' => 'Instagram', 'social_youtube' => 'YouTube', 'social_x' => 'X (Twitter)', 'social_facebook' => 'Facebook'] as $key => $label)
+                @foreach (['social_instagram' => 'Instagram', 'social_youtube' => 'YouTube', 'social_x' => 'X (Twitter)', 'social_facebook' => 'Facebook', 'social_tiktok' => 'TikTok'] as $key => $label)
                     <label class="field"><span>{{ $label }}</span><input type="url" name="{{ $key }}" value="{{ old($key, $s[$key]) }}" placeholder="https://">@error($key)<span class="err">{{ $message }}</span>@enderror</label>
                 @endforeach
             </section>

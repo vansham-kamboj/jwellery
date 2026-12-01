@@ -458,6 +458,8 @@
     hours: SITE.hours || 'Mon–Sun · 11 am – 7 pm · visits by appointment',
     announcement: SITE.announcement || 'Free home delivery across the GTA on orders over $200',
     instagram: (SITE.social || {}).instagram || 'https://www.instagram.com/avyajewels.ca',
+    facebook: (SITE.social || {}).facebook || 'https://www.facebook.com/share/1L1fbZY5me/?mibextid=wwXIfr',
+    tiktok: (SITE.social || {}).tiktok || 'https://www.tiktok.com/@avyajewels.ca2',
     giftMin: SITE.gift_wrap_min != null ? +SITE.gift_wrap_min : 150,
     taxIncluded: SITE.prices_include_tax !== false,
     showBullionPrices: SITE.show_bullion_prices === true,
@@ -541,6 +543,8 @@
   const svgWA = size => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${WA_PATH}"/></svg>`;
   const SOCIAL = [
     ['Instagram', STORE.instagram, svg('<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".9" fill="currentColor" stroke="none"/>', 16)],
+    ['Facebook', STORE.facebook, svg('<path d="M14 8.5h2.5V5H14a3.5 3.5 0 0 0-3.5 3.5V11H8v3.5h2.5V21H14v-6.5h2.4l.6-3.5H14V8.5z"/>', 16)],
+    ['TikTok', STORE.tiktok, svg('<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.3 2.6 2 4.3 5 4.5"/>', 16)],
     ['WhatsApp', waLink(), svgWA(16)],
     ['Call ' + STORE.phone, telLink, svg('<path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2 2A16.5 16.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/>', 15)]
   ].filter(s => s[1]);
@@ -629,7 +633,7 @@
     const active = g => inShop && (state.filter === g.key || g.cats.some(c => c.slug === state.filter));
     const msgs = topMessages();
     return `<div class="iv-top"><span class="iv-top-msg" id="iv-top-msg" aria-live="polite">${esc(msgs[topAt % msgs.length])}</span>
-        <span class="iv-top-right"><span class="iv-top-spot" id="iv-top-spot" aria-live="off">${spotHtml()}</span><span class="iv-social" aria-label="Avya Jewels on social media">${SOCIAL.filter(s => s[0] === 'Instagram').map(([n, h, ic]) => `<a href="${h}" ${h.startsWith('http') ? 'target="_blank" rel="noopener"' : ''} aria-label="${esc(n)}" title="${esc(n)}">${ic}</a>`).join('')}</span></span></div>
+        <span class="iv-top-right"><span class="iv-top-spot" id="iv-top-spot" aria-live="off">${spotHtml()}</span><span class="iv-social" aria-label="Avya Jewels on social media">${SOCIAL.filter(s => ['Instagram', 'Facebook', 'TikTok'].includes(s[0])).map(([n, h, ic]) => `<a href="${h}" ${h.startsWith('http') ? 'target="_blank" rel="noopener"' : ''} aria-label="${esc(n)}" title="${esc(n)}">${ic}</a>`).join('')}</span></span></div>
       <header class="iv-head">
         <nav class="iv-nav ${state.navOpen ? 'open' : ''}" id="nav-links" aria-label="Main">
           ${GROUPS.map(g => `<div class="iv-nav-item ${g.bullion ? 'is-gold' : ''}"><a href="#/shop/${g.key}" ${active(g) ? 'aria-current="page"' : ''}>${esc(g.name)}</a>
