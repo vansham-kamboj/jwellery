@@ -1165,7 +1165,8 @@
   }
 
   /* ── Our story & visits ── */
-  const OUR_PHOTO = '../assets/brand/our-photo.jpg';   // bottom half of the Our story picture: drop the family photo here
+  // Bottom half of the Our story picture: the photo set in Admin → Settings, else the one that came with the site.
+  const OUR_PHOTO = (window.AVYA_API && window.AVYA_API.site && window.AVYA_API.site.settings && window.AVYA_API.site.settings.founder_photo) || '../assets/brand/our-photo.jpg';
 
   /* Reveal on scroll: blocks marked rv('id') fade up the first time they come into view, once per visit,
      so the page redrawing (live prices, stock updates) never replays the animation. */

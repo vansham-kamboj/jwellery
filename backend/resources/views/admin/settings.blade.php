@@ -105,6 +105,20 @@
         <div class="form-actions"><button class="btn">Save settings</button></div>
     </form>
 
+    <section class="card card-pad grid" style="gap:14px;max-width:560px">
+        <h3>About us photo</h3>
+        <p class="muted">The founder / family photo on the About us (Our story) page. There is only one: uploading a new one replaces it.</p>
+        <img src="{{ empty($s['founder_photo']) ? '/assets/brand/our-photo.jpg' : asset('uploads/'.$s['founder_photo']) }}" alt="Current About us photo" style="width:100%;max-width:360px;aspect-ratio:8/5;object-fit:cover;object-position:center 30%;border-radius:8px;background:#eef4f4">
+        <form method="post" action="{{ route('admin.settings.photo') }}" enctype="multipart/form-data" class="grid" style="gap:12px" data-saving="Saving the photo…">
+            @csrf
+            <label class="field"><span>New photo</span><input type="file" name="photo" data-max-mb="8" accept="image/jpeg,image/png,image/webp" required>@error('photo')<span class="err">{{ $message }}</span>@enderror<span class="hint">JPG, PNG or WebP, up to 8 MB. A wide (landscape) photo fits best; keep faces near the middle.</span></label>
+            <div><button class="btn">Save photo</button></div>
+        </form>
+        @if (! empty($s['founder_photo']))
+            <form method="post" action="{{ route('admin.settings.photo') }}" data-confirm="Go back to the original photo?">@csrf<input type="hidden" name="remove" value="1"><button class="btn ghost">Use the original photo</button></form>
+        @endif
+    </section>
+
     <section class="card card-pad grid" style="gap:12px;max-width:560px">
         <h3>Database updates</h3>
         @if (count($pending))

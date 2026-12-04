@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Services\ImageOptimizer;
 use App\Services\SpotPrices;
 use App\Support\Settings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules\Password;
 
 class SettingsController extends Controller
@@ -100,6 +102,28 @@ class SettingsController extends Controller
         Cache::forget('spot.fresh');   // a changed rate or mode shows on the site straight away
 
         return back()->with('ok', 'Settings saved.');
+    }
+
+    /** The one photo on the About us page: uploading replaces it, "remove" goes back to the photo that came with the site. */
+    public function photo(Request $request, ImageOptimizer $optimizer)
+    {
+        $remove = $request->boolean('remove');
+        $request->validate([
+            'photo' => [$remove ? 'nullable' : 'required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
+        ], [
+            'photo.required' => 'Choose a photo first.',
+            'photo.mimes' => 'Use a JPG, PNG or WebP photo.',
+            'photo.max' => 'This photo is too big. The limit is 8 MB.',
+            'photo.uploaded' => 'The photo did not upload. Try a smaller file.',
+        ]);
+
+        $old = Settings::get('founder_photo');
+        Settings::put(['founder_photo' => $remove ? null : $optimizer->store($request->file('photo'), 'about')]);
+        if ($old) {
+            Storage::disk('public')->delete($old);
+        }
+
+        return back()->with('ok', $remove ? 'The original About us photo is back.' : 'About us photo updated.');
     }
 
     public function password(Request $request)

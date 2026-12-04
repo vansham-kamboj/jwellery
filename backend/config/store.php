@@ -50,6 +50,7 @@ return [
         'social_x' => env('SOCIAL_X'),
         'social_facebook' => env('SOCIAL_FACEBOOK', 'https://www.facebook.com/share/1L1fbZY5me/?mibextid=wwXIfr'),
         'social_tiktok' => env('SOCIAL_TIKTOK', 'https://www.tiktok.com/@avyajewels.ca2'),
+        'founder_photo' => null,   // About-us photo uploaded in Admin > Settings; null = the one shipped with the site
         'currency' => env('STORE_CURRENCY', 'CAD'),
         'order_prefix' => env('ORDER_PREFIX', 'ORD'),
         'announcement' => 'Free home delivery across the GTA on orders over $200',

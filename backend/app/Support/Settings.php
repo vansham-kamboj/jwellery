@@ -52,6 +52,8 @@ class Settings
             'contact_email' => $s['contact_email'],
             'contact_phone' => $s['contact_phone'],
             'whatsapp_number' => $s['whatsapp_number'],
+            // About-us page photo; null means the storefront shows the one that came with the site.
+            'founder_photo' => empty($s['founder_photo']) ? null : asset('uploads/'.$s['founder_photo']),
             'social' => array_filter([
                 'instagram' => $s['social_instagram'],
                 'youtube' => $s['social_youtube'],

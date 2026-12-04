@@ -262,4 +262,28 @@ class AdminPanelTest extends TestCase
         $this->post('/admin/database-updates')->assertRedirect()->assertSessionHas('ok');
         $this->get('/admin/homepage-videos')->assertOk();
     }
+
+    public function test_about_us_photo_can_be_replaced_and_restored(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin);
+        $this->assertNull($this->getJson('/api/site')->json('settings.founder_photo'));
+
+        $this->post('/admin/about-photo', [])->assertSessionHasErrors('photo');
+        $this->post('/admin/about-photo', ['photo' => UploadedFile::fake()->image('a.jpg', 900, 600)])->assertRedirect()->assertSessionHas('ok');
+        $first = \App\Support\Settings::get('founder_photo');
+        Storage::disk('public')->assertExists($first);
+        $this->assertStringEndsWith('/uploads/'.$first, $this->getJson('/api/site')->json('settings.founder_photo'));
+        $this->get('/admin/settings')->assertOk()->assertSee('Use the original photo');
+
+        // A new upload replaces the old file: only one photo is kept.
+        $this->post('/admin/about-photo', ['photo' => UploadedFile::fake()->image('b.jpg', 900, 600)]);
+        $second = \App\Support\Settings::get('founder_photo');
+        Storage::disk('public')->assertMissing($first);
+        Storage::disk('public')->assertExists($second);
+
+        $this->post('/admin/about-photo', ['remove' => 1])->assertSessionHas('ok');
+        Storage::disk('public')->assertMissing($second);
+        $this->assertNull($this->getJson('/api/site')->json('settings.founder_photo'));
+    }
 }
