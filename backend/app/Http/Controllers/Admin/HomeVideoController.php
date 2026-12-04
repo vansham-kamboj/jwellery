@@ -5,10 +5,24 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\HomeVideo;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
-class HomeVideoController extends Controller
+class HomeVideoController extends Controller implements HasMiddleware
 {
+    /** Until the database update has created the table, send the admin to the button that does it instead of failing. */
+    public static function middleware(): array
+    {
+        return [function (Request $request, \Closure $next) {
+            if (! Schema::hasTable('home_videos')) {
+                return redirect()->route('admin.settings.edit')->with('error', 'Homepage videos needs a database update first. Press “Run database updates” on this page, then open Homepage videos again.');
+            }
+
+            return $next($request);
+        }];
+    }
+
     /** Largest video accepted, in KB (100 MB). The server's own upload limit may be lower. */
     public const MAX_KB = 102400;
 

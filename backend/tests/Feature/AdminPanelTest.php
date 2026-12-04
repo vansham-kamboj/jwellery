@@ -249,4 +249,17 @@ class AdminPanelTest extends TestCase
         Storage::disk('public')->assertMissing($path);
         $this->assertSame(0, \App\Models\HomeVideo::count());
     }
+
+    public function test_homepage_videos_waits_for_the_database_update_instead_of_failing(): void
+    {
+        $this->actingAs($this->admin);
+        \Illuminate\Support\Facades\Schema::drop('home_videos');
+        \Illuminate\Support\Facades\DB::table('migrations')->where('migration', 'like', '%home_videos%')->orWhere('migration', 'like', '%show_fixed_price%')->delete();
+
+        $this->get('/admin/homepage-videos')->assertRedirect('/admin/settings')->assertSessionHas('error');
+
+        // The button works even though the fixed-price column was already added by hand.
+        $this->post('/admin/database-updates')->assertRedirect()->assertSessionHas('ok');
+        $this->get('/admin/homepage-videos')->assertOk();
+    }
 }
