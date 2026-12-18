@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\HeroSlide;
 use App\Services\ImageOptimizer;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 
 class HeroSlideController extends Controller
@@ -59,7 +60,7 @@ class HeroSlideController extends Controller
             'image_file' => [$photo, 'file', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
             'mobile_file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:8192'],
             'kicker' => 'nullable|string|max:80',
-            'title' => 'required|string|max:160',
+            'title' => [$request->boolean('photo_only') ? 'nullable' : 'required', 'string', 'max:160'],
             'text' => 'nullable|string|max:300',
             'button_one_label' => 'nullable|string|max:40',
             'button_one_link' => 'nullable|string|max:300',
@@ -84,7 +85,7 @@ class HeroSlideController extends Controller
 
         $slide->fill([
             'kicker' => $d['kicker'] ?? null,
-            'title' => $d['title'],
+            'title' => $d['title'] ?? '',
             'text' => $d['text'] ?? null,
             'button_one_label' => $d['button_one_label'] ?? null,
             'button_one_link' => $d['button_one_link'] ?? null,
@@ -92,7 +93,7 @@ class HeroSlideController extends Controller
             'button_two_link' => $d['button_two_link'] ?? null,
             'sort_order' => $d['sort_order'] ?? 0,
             'is_active' => $request->boolean('is_active'),
-        ])->save();
+        ] + (Schema::hasColumn('hero_slides', 'photo_only') ? ['photo_only' => $request->boolean('photo_only')] : []))->save();
 
         return $slide;
     }

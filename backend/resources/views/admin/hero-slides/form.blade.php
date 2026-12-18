@@ -16,11 +16,20 @@
             <div class="form-actions"><a href="{{ route('admin.homepage-slides.index') }}" class="btn ghost">Cancel</a><button class="btn">Save slide</button></div>
         </div>
 
-        <div class="split">
+        @if (Schema::hasColumn('hero_slides', 'photo_only'))
+            <section class="card card-pad grid" style="gap:10px">
+                <label class="check"><input type="checkbox" name="photo_only" id="photo-only" value="1" @checked(old('photo_only', $slide->photo_only))> <b>Photo only</b> — show the picture exactly as it is</label>
+                <span class="hint">No dark tint, no text, no buttons and no zoom on top of the photo. The headline and buttons below are then not needed.</span>
+            </section>
+        @else
+            <p class="muted">To offer a “photo only” slide, press “Run database updates” on the Settings page first.</p>
+        @endif
+
+        <div class="split" id="slide-text">
             <section class="card card-pad grid" style="gap:16px">
                 <h3>Text</h3>
                 <label class="field"><span>Small line above the headline</span><input type="text" name="kicker" maxlength="80" value="{{ old('kicker', $slide->kicker) }}" placeholder="Diwali &amp; festive gifting"></label>
-                <label class="field"><span>Headline</span><input type="text" name="title" maxlength="160" required value="{{ old('title', $slide->title) }}" placeholder="Lakshmi gold *for the Festival of Lights.*">@error('title')<span class="err">{{ $message }}</span>@enderror<span class="hint">Put words between *stars* to show them in italics.</span></label>
+                <label class="field"><span>Headline</span><input type="text" name="title" maxlength="160" value="{{ old('title', $slide->title) }}" placeholder="Lakshmi gold *for the Festival of Lights.*">@error('title')<span class="err">{{ $message }}</span>@enderror<span class="hint">Put words between *stars* to show them in italics.</span></label>
                 <label class="field"><span>Sentence under the headline</span><textarea name="text" rows="2" maxlength="300">{{ old('text', $slide->text) }}</textarea></label>
 
                 <h3>Buttons</h3>
@@ -55,6 +64,15 @@
             </section>
         </div>
     </form>
+
+    <script>
+    (() => {
+        const box = document.getElementById('photo-only'), text = document.getElementById('slide-text');
+        if (!box || !text) return;
+        const sync = () => { text.style.opacity = box.checked ? '.45' : ''; text.querySelectorAll('input,textarea').forEach(i => { if (box.checked) i.setAttribute('tabindex', '-1'); else i.removeAttribute('tabindex'); }); };
+        box.addEventListener('change', sync); sync();
+    })();
+    </script>
 
     @if ($editing)
         <form method="post" action="{{ route('admin.homepage-slides.destroy', $slide) }}" data-confirm="Delete this slide?">@csrf @method('DELETE')<button class="btn danger">Delete slide</button></form>

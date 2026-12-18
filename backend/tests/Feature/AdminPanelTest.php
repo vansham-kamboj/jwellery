@@ -286,4 +286,32 @@ class AdminPanelTest extends TestCase
         Storage::disk('public')->assertMissing($second);
         $this->assertNull($this->getJson('/api/site')->json('settings.founder_photo'));
     }
+
+    public function test_a_homepage_slide_can_be_photo_only(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin);
+        \Illuminate\Support\Facades\DB::table('hero_slides')->delete();
+
+        // A normal slide still needs a headline.
+        $this->post('/admin/homepage-slides', ['image_file' => UploadedFile::fake()->image('a.jpg', 1600, 700)])->assertSessionHasErrors('title');
+
+        // A photo-only slide needs no headline, and nothing is written over it.
+        $this->post('/admin/homepage-slides', [
+            'image_file' => UploadedFile::fake()->image('b.jpg', 1600, 700), 'photo_only' => 1, 'is_active' => 1,
+            'title' => 'ignored', 'kicker' => 'ignored', 'button_one_label' => 'x', 'button_one_link' => '#/shop',
+        ])->assertRedirect();
+        $slides = $this->getJson('/api/site')->json('slides');
+        $this->assertCount(1, $slides);
+        $this->assertTrue($slides[0]['photo_only']);
+        $this->assertSame(['', '', '', []], [$slides[0]['kicker'], $slides[0]['title'], $slides[0]['text'], $slides[0]['buttons']]);
+        $this->assertNotSame('', $slides[0]['image']);
+        $this->get('/admin/homepage-slides')->assertOk()->assertSee('Photo only');
+
+        // Untick it and the text comes back.
+        $id = \App\Models\HeroSlide::first()->id;
+        $this->put('/admin/homepage-slides/'.$id, ['title' => 'Back *again*', 'is_active' => 1])->assertRedirect();
+        $this->assertFalse($this->getJson('/api/site')->json('slides.0.photo_only'));
+        $this->assertSame('Back <i>again</i>', $this->getJson('/api/site')->json('slides.0.title'));
+    }
 }

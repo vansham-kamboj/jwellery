@@ -766,7 +766,7 @@
   // Slides from the store (Admin → Homepage slides), already escaped by the server; empty list = no banner.
   const heroSlides = () => {
     const api = window.AVYA_API && window.AVYA_API.site && window.AVYA_API.site.slides;
-    if (api) return api.map(s => ({ img: s.image, mobile: s.mobile_image, kicker: s.kicker, title: s.title, text: s.text, ctas: s.buttons }));
+    if (api) return api.map(s => ({ img: s.image, mobile: s.mobile_image, photoOnly: !!s.photo_only, kicker: s.kicker, title: s.title, text: s.text, ctas: s.buttons }));
     return fallbackSlides().map(s => ({ img: HERO_IMG(s.img + '.webp'), mobile: HERO_IMG(s.img + '-m.webp'), kicker: s.kicker, title: s.title, text: s.text, ctas: s.ctas }));
   };
   let heroAt = 0;
@@ -775,7 +775,9 @@
     if (!n) return '';
     return `<section class="iv-hero-car" aria-roledescription="carousel" aria-label="Featured at Avya Jewels">
       <div class="iv-car-track" style="transform:translateX(-${heroAt * 100}%)">
-        ${slides.map((s, i) => { const on = i === heroAt, h = i ? 'h2' : 'h1'; return `<div class="iv-slide ${on ? 'on' : ''}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${n}" ${on ? '' : 'aria-hidden="true"'}>
+        ${slides.map((s, i) => { const on = i === heroAt, h = i ? 'h2' : 'h1'; return s.photoOnly ? `<div class="iv-slide photo-only ${on ? 'on' : ''}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${n}" ${on ? '' : 'aria-hidden="true"'}>
+          <picture><source media="(max-width: 760px)" srcset="${s.mobile}"><img src="${s.img}" alt="Avya Jewels" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"></picture>
+        </div>` : `<div class="iv-slide ${on ? 'on' : ''}" role="group" aria-roledescription="slide" aria-label="${i + 1} of ${n}" ${on ? '' : 'aria-hidden="true"'}>
           <picture><source media="(max-width: 760px)" srcset="${s.mobile}"><img src="${s.img}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} decoding="async"></picture>
           <div class="iv-slide-copy"><span class="iv-label">${s.kicker}</span><${h} class="iv-slide-title">${s.title}</${h}><p>${s.text}</p>
             <div class="iv-ctas">${s.ctas.map(([l, href], j) => `<a href="${href}" class="iv-btn on-dark ${j ? 'ghost' : ''}" ${href.startsWith('http') ? 'target="_blank" rel="noopener"' : ''} ${on ? '' : 'tabindex="-1"'}>${l}</a>`).join('')}</div></div>
