@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\Storage;
 
 class HeroSlideController extends Controller
 {
+    /** Slide photos are kept larger than other photos (2400 px) so a full-width banner stays sharp on big screens. */
+    public const MAX_SIDE = 2400;
+
     public function index()
     {
         return view('admin.hero-slides.index', ['slides' => HeroSlide::orderBy('sort_order')->orderBy('id')->get()]);
@@ -72,11 +75,11 @@ class HeroSlideController extends Controller
         $optimizer = app(ImageOptimizer::class);
         if ($request->hasFile('image_file')) {
             $this->removeUploads($slide, ['image']);
-            $slide->image = $optimizer->store($request->file('image_file'), 'hero');
+            $slide->image = $optimizer->store($request->file('image_file'), 'hero', self::MAX_SIDE);
         }
         if ($request->hasFile('mobile_file')) {
             $this->removeUploads($slide, ['mobile_image']);
-            $slide->mobile_image = $optimizer->store($request->file('mobile_file'), 'hero');
+            $slide->mobile_image = $optimizer->store($request->file('mobile_file'), 'hero', self::MAX_SIDE);
         }
         if ($request->boolean('remove_mobile') && ! $request->hasFile('mobile_file')) {
             $this->removeUploads($slide, ['mobile_image']);

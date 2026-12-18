@@ -19,25 +19,25 @@ class ImageOptimizer
     public const QUALITY = 80;
 
     /** Store an uploaded file; photos are optimised, anything else (e.g. video) is stored as-is. */
-    public function store(UploadedFile $file, string $folder): string
+    public function store(UploadedFile $file, string $folder, int $maxSide = self::MAX_SIDE): string
     {
         if (! str_starts_with((string) $file->getMimeType(), 'image/')) {
             return $file->store($folder, 'public');
         }
 
-        return $this->storeBytes(file_get_contents($file->getRealPath()), $folder, $file->getRealPath());
+        return $this->storeBytes(file_get_contents($file->getRealPath()), $folder, $file->getRealPath(), $maxSide);
     }
 
     /** Optimise raw image bytes and store them as <folder>/<random>.webp. */
-    public function storeBytes(string $bytes, string $folder, ?string $sourcePath = null): string
+    public function storeBytes(string $bytes, string $folder, ?string $sourcePath = null, int $maxSide = self::MAX_SIDE): string
     {
         $path = trim($folder, '/').'/'.Str::random(24).'.webp';
-        Storage::disk('public')->put($path, $this->toWebp($bytes, $sourcePath));
+        Storage::disk('public')->put($path, $this->toWebp($bytes, $sourcePath, $maxSide));
 
         return $path;
     }
 
-    public function toWebp(string $bytes, ?string $sourcePath = null): string
+    public function toWebp(string $bytes, ?string $sourcePath = null, int $maxSide = self::MAX_SIDE): string
     {
         $img = @imagecreatefromstring($bytes);
         if (! $img) {
@@ -46,7 +46,7 @@ class ImageOptimizer
         $img = $this->orient($img, $sourcePath);
 
         [$w, $h] = [imagesx($img), imagesy($img)];
-        $scale = min(1, self::MAX_SIDE / max($w, $h));
+        $scale = min(1, $maxSide / max($w, $h));
         if ($scale < 1) {
             [$nw, $nh] = [max(1, (int) round($w * $scale)), max(1, (int) round($h * $scale))];
             $resized = imagecreatetruecolor($nw, $nh);

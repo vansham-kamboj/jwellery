@@ -314,4 +314,17 @@ class AdminPanelTest extends TestCase
         $this->assertFalse($this->getJson('/api/site')->json('slides.0.photo_only'));
         $this->assertSame('Back <i>again</i>', $this->getJson('/api/site')->json('slides.0.title'));
     }
+
+    public function test_slide_photos_keep_up_to_2400_px_but_other_photos_stay_at_1600(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin);
+        $this->post('/admin/homepage-slides', ['image_file' => UploadedFile::fake()->image('wide.jpg', 3200, 1800), 'title' => 'Wide'])->assertRedirect();
+        $path = \App\Models\HeroSlide::latest('id')->first()->image;
+        [$w, $h] = getimagesizefromstring(Storage::disk('public')->get($path));
+        $this->assertSame([2400, 1350], [$w, $h]);
+
+        $other = app(\App\Services\ImageOptimizer::class)->store(UploadedFile::fake()->image('p.jpg', 3200, 1800), 'products/x');
+        $this->assertSame(1600, getimagesizefromstring(Storage::disk('public')->get($other))[0]);
+    }
 }

@@ -1159,7 +1159,11 @@ html[data-hero-tone="dark"] .iv-circle-img { box-shadow: 0 0 0 1px rgba(246, 241
   .iv-slide::after { background: linear-gradient(90deg, #0a3038 0%, #0a3038 30%, rgba(10, 48, 56, .7) 37%, rgba(10, 48, 56, .15) 50%, rgba(10, 48, 56, 0) 60%); }
   .iv-slide-copy { max-width: min(500px, 40vw); }
 }
-.iv-slide.photo-only picture { left: 0; }   /* photo-only: the picture fills the whole slide, no teal panel beside it */
+.iv-slide.photo-only picture { left: 0; }
+/* Computers: the banner is always 16:9, whatever the screen, so a 16:9 picture is never cropped. */
+@media (min-width: 1025px) {
+  .iv-hero-car { height: auto; min-height: 0; max-height: none; aspect-ratio: 16 / 9; }
+}   /* photo-only: the picture fills the whole slide, no teal panel beside it */
 
 /* ── Client answers (Oct 2026): top bar, drop-down menu, category arrows, product details ── */
 .iv-top-msg { transition: opacity .3s; }
