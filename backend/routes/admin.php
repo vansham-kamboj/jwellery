@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CatalogController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\HeroSlideController;
+use App\Http\Controllers\Admin\HomeBullionController;
 use App\Http\Controllers\Admin\HomeVideoController;
 use App\Http\Controllers\Admin\InboxController;
 use App\Http\Controllers\Admin\ManualOrderController;
@@ -60,6 +61,10 @@ Route::middleware('auth')->group(function () {
     Route::get('subscribers', [InboxController::class, 'subscribers'])->name('subscribers.index');
     Route::get('subscribers/export', [InboxController::class, 'exportSubscribers'])->name('subscribers.export');
     Route::delete('subscribers/{subscriber}', [InboxController::class, 'deleteSubscriber'])->name('subscribers.destroy');
+
+    Route::get('homepage-bullion', [HomeBullionController::class, 'edit'])->name('homepage-bullion.edit');
+    Route::put('homepage-bullion', [HomeBullionController::class, 'update'])->name('homepage-bullion.update');
+    Route::post('homepage-bullion/reset', [HomeBullionController::class, 'reset'])->name('homepage-bullion.reset');
 
     Route::get('settings', [SettingsController::class, 'edit'])->name('settings.edit');
     Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');

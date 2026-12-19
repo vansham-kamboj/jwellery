@@ -327,4 +327,30 @@ class AdminPanelTest extends TestCase
         $other = app(\App\Services\ImageOptimizer::class)->store(UploadedFile::fake()->image('p.jpg', 3200, 1800), 'products/x');
         $this->assertSame(1600, getimagesizefromstring(Storage::disk('public')->get($other))[0]);
     }
+
+    public function test_homepage_bullion_section_can_be_edited_and_reaches_the_api(): void
+    {
+        $this->actingAs($this->admin);
+        $this->get('/admin/homepage-bullion')->assertOk()->assertSee('Pure gold and silver');
+        $this->getJson('/api/site')->assertJsonPath('bullion.show', true)->assertJsonPath('bullion.button1_label', 'Ask today’s price');
+
+        $this->put('/admin/homepage-bullion', [
+            'show' => '1', 'title' => 'Bars for *you*', 'label' => 'Bullion <b>', 'text' => 'Hello',
+            'rows' => [['name' => 'Gold', 'value' => '1 g'], ['name' => '', 'value' => '']],
+            'show_rates' => '1', 'buy_title' => '', 'button1_label' => 'Ask', 'button1_message' => 'Hi there', 'button2_label' => 'Shop', 'button2_link' => '#/shop/gold-bars',
+        ])->assertSessionHasNoErrors();
+
+        $this->getJson('/api/site')
+            ->assertJsonPath('bullion.title', 'Bars for <i>you</i>')
+            ->assertJsonPath('bullion.label', 'Bullion &lt;b&gt;')
+            ->assertJsonPath('bullion.rows.0.name', 'Gold')
+            ->assertJsonCount(1, 'bullion.rows')
+            ->assertJsonPath('bullion.button2_link', '#/shop/gold-bars');
+
+        $this->put('/admin/homepage-bullion', ['title' => 'x', 'button2_link' => 'javascript:alert(1)'])->assertSessionHasErrors('button2_link');
+        $this->put('/admin/homepage-bullion', ['title' => 'Hidden'])->assertSessionHasNoErrors();
+        $this->getJson('/api/site')->assertJsonPath('bullion.show', false);
+        $this->post('/admin/homepage-bullion/reset')->assertRedirect();
+        $this->getJson('/api/site')->assertJsonPath('bullion.show', true)->assertJsonPath('bullion.label', 'Gold &amp; silver bullion');
+    }
 }

@@ -13,6 +13,7 @@
         'manual' => '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>',
         'subscribers' => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
         'videos' => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/>',
+        'bullion' => '<path d="M3.5 17.5l3-8.5h11l3 8.5z"/><path d="M8.5 13.5h7"/>',
         'settings' => '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
     ];
     $icon = fn ($n) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'.$icons[$n].'</svg>';
@@ -20,7 +21,7 @@
     $newOrders = $liveCounts['orders'];
     $newRequests = $liveCounts['requests'];
     $nav = [
-        'Store' => [['dashboard', 'Dashboard', 'admin.dashboard', 'admin.dashboard', 0], ['orders', 'Orders', 'admin.orders.index', 'admin.orders.*', $newOrders], ['manual', 'Manual order', 'admin.manual-orders.create', 'admin.manual-orders.*', 0], ['slides', 'Homepage slides', 'admin.homepage-slides.index', 'admin.homepage-slides.*', 0], ['videos', 'Homepage videos', 'admin.homepage-videos.index', 'admin.homepage-videos.*', 0]],
+        'Store' => [['dashboard', 'Dashboard', 'admin.dashboard', 'admin.dashboard', 0], ['orders', 'Orders', 'admin.orders.index', 'admin.orders.*', $newOrders], ['manual', 'Manual order', 'admin.manual-orders.create', 'admin.manual-orders.*', 0], ['slides', 'Homepage slides', 'admin.homepage-slides.index', 'admin.homepage-slides.*', 0], ['videos', 'Homepage videos', 'admin.homepage-videos.index', 'admin.homepage-videos.*', 0], ['bullion', 'Homepage bullion', 'admin.homepage-bullion.edit', 'admin.homepage-bullion.*', 0]],
         'Catalogue' => [['products', 'Products', 'admin.products.index', 'admin.products.*', 0], ['categories', 'Categories', 'admin.categories.index', 'admin.categories.*', 0], ['finishes', 'Finishes', 'admin.finishes.index', 'admin.finishes.*', 0], ['offers', 'Offers', 'admin.offers.index', 'admin.offers.*', 0]],
         'Customers' => [['requests', 'Custom requests', 'admin.requests.index', 'admin.requests.*', $newRequests], ['reviews', 'Reviews', 'admin.reviews.index', 'admin.reviews.*', 0], ['bookings', 'Bookings', 'admin.bookings.index', 'admin.bookings.*', 0], ['subscribers', 'Subscribers', 'admin.subscribers.index', 'admin.subscribers.*', 0]],
         'Setup' => [['settings', 'Settings', 'admin.settings.edit', 'admin.settings.*', 0]],

@@ -697,12 +697,12 @@
   }
 
   /* Today's gold and silver rate, if the team has set it in Admin → Settings. */
-  function rates(light, buyback) {
+  function rates(light, buyback, buy) {
     const sp = STORE.spot;
     const rate = (label, oz) => `<div><span class="n">${label}</span>${oz ? `<span class="t">${label === 'Gold' ? cad(Math.round(oz)) : money(oz)} / oz</span><span class="b">Spot price, CAD</span>` : `<span class="t">Ask for today’s rate</span><span class="b">Live market price</span>`}</div>`;
     const when = sp.updated_at ? new Date(sp.updated_at).toLocaleString('en-CA', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : null;
     return `<div class="iv-steps iv-rates ${light ? 'light' : ''} ${buyback ? '' : 'two'}">${rate('Gold', sp.gold_oz)}${rate('Silver', sp.silver_oz)}
-      ${buyback ? '<div><span class="n">We buy</span><span class="t">Gold &amp; silver bullion</span><span class="b">Sealed, or purity-tested first</span></div>' : ''}</div>
+      ${buyback ? `<div><span class="n">${buy ? buy.buy_title : 'We buy'}</span><span class="t">${buy ? buy.buy_main : 'Gold &amp; silver bullion'}</span><span class="b">${buy ? buy.buy_sub : 'Sealed, or purity-tested first'}</span></div>` : ''}</div>
       ${when ? `<span class="iv-rates-note">Updated ${esc(when)}. Bar and coin prices are confirmed on WhatsApp.</span>` : ''}`;
   }
 
@@ -792,6 +792,33 @@
   /* Home-page videos (Admin → Homepage videos). Home page only. Each one starts when pressed, with the browser's own controls;
      the first frame shows until then. Titles are already escaped by the server; no list means no section. */
   const homeVideos = () => { const v = window.AVYA_API && window.AVYA_API.site && window.AVYA_API.site.videos; return Array.isArray(v) ? v : []; };
+  /* The dark "Gold & silver bullion" block. Wording, photo, size lines, prices and buttons come from
+     Admin → Homepage bullion (api.site.bullion); without it the original wording below is used. */
+  function bullionBlock(bar) {
+    const b = window.AVYA_API?.site?.bullion || {
+      show: true, image: null, label: 'Gold &amp; silver bullion', title: 'Pure gold and silver, <i>at today’s rate.</i>',
+      text: '99.99% pure bars and coins from RCM, PAMP and Valcambi — plus Lakshmi Diwali gold bars and Lakshmi Ganpati silver coins. Every bar and coin comes sealed, with an assay certificate where applicable.',
+      rows: [{ name: 'Gold bars', value: '1 g · 2.5 g · 5 g · 10 g · 1 oz · 50 g · 100 g' }, { name: 'Silver', value: '1 kg and 100 oz bars · 1 oz, 5 g and 10 g coins' }],
+      show_rates: true, buy_title: 'We buy', buy_main: 'Gold &amp; silver bullion', buy_sub: 'Sealed, or purity-tested first',
+      button1_label: 'Ask today’s price', button1_message: 'Hi Avya Jewels, could you share today’s gold and silver prices?', button2_label: 'Browse bars &amp; coins', button2_link: ''
+    };
+    if (!b.show) return '';
+    const img = b.image || bar.img2 || bar.img;
+    const link2 = b.button2_link || `#/shop/${bullionKey}`;
+    const rows = (b.rows || []).filter(r => r.name || r.value);
+    return `<section class="iv-bespoke" id="bullion">
+      <div class="iv-img iv-bespoke-img">${img ? photo(img, 'Gold and silver bullion') : ''}</div>
+      <div class="iv-bespoke-copy">
+        ${b.label ? `<span class="iv-label lilac">${b.label}</span>` : ''}
+        <h2 class="iv-h2 light">${b.title}</h2>
+        ${b.text ? `<p>${b.text}</p>` : ''}
+        ${rows.length ? `<p class="iv-weights">${rows.map(r => `<b>${r.name}</b> ${r.value}`).join('<br>')}</p>` : ''}
+        ${b.show_rates ? rates(false, !!b.buy_title, b) : ''}
+        ${b.button1_label || b.button2_label ? `<div class="iv-ctas">${b.button1_label ? `<a href="${waLink(b.button1_message || undefined)}" target="_blank" rel="noopener" class="iv-btn lilac">${b.button1_label}</a>` : ''}${b.button2_label ? `<a href="${b.button2_link || '#/shop/' + bullionKey}" class="iv-link lilac">${b.button2_label}</a>` : ''}</div>` : ''}
+      </div>
+    </section>`;
+  }
+
   function videosBlock() {
     const list = homeVideos();
     if (!list.length) return '';
@@ -840,17 +867,7 @@
 
     ${videosBlock()}
 
-    <section class="iv-bespoke" id="bullion">
-      <div class="iv-img iv-bespoke-img">${photo(bar.img2 || bar.img, bar.name)}</div>
-      <div class="iv-bespoke-copy">
-        <span class="iv-label lilac">Gold &amp; silver bullion</span>
-        <h2 class="iv-h2 light">Pure gold and silver, <i>at today’s rate.</i></h2>
-        <p>99.99% pure bars and coins from RCM, PAMP and Valcambi — plus Lakshmi Diwali gold bars and Lakshmi Ganpati silver coins. Every bar and coin comes sealed, with an assay certificate where applicable.</p>
-        <p class="iv-weights"><b>Gold bars</b> 1 g · 2.5 g · 5 g · 10 g · 1 oz · 50 g · 100 g<br><b>Silver</b> 1 kg and 100 oz bars · 1 oz, 5 g and 10 g coins</p>
-        ${rates(false, true)}
-        <div class="iv-ctas"><a href="${waLink('Hi Avya Jewels, could you share today’s gold and silver prices?')}" target="_blank" rel="noopener" class="iv-btn lilac">Ask today’s price</a><a href="#/shop/${bullionKey}" class="iv-link lilac">Browse bars &amp; coins</a></div>
-      </div>
-    </section>
+    ${bullionBlock(bar)}
 
     <section class="iv-sec iv-festive">
       <div class="stack" style="gap:12px"><span class="iv-label accent">Diwali &amp; Christmas</span><h2 class="iv-h2">Gifts that <i>hold their value</i></h2>

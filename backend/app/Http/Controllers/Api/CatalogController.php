@@ -31,6 +31,8 @@ class CatalogController extends Controller
             'slides' => Schema::hasTable('hero_slides') ? HeroSlide::visibleList()->map->toPublic()->values() : null,
             // Home-page videos, set in Admin → Homepage videos. Home page only; products never show them.
             'videos' => Schema::hasTable('home_videos') ? HomeVideo::visibleList()->map->toPublic()->values() : [],
+            // The "Gold & silver bullion" block on the home page, set in Admin → Homepage bullion.
+            'bullion' => \App\Support\HomeBullion::forSite(Settings::get('home_bullion')),
             // Home-page reviews; empty until the team adds real ones in Admin → Reviews.
             'reviews' => Review::visible()->where('is_featured', true)->with('product:id,slug,name')->limit(12)->get()->map->toPublic(),
         ]);
