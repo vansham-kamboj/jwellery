@@ -364,4 +364,16 @@ class AdminPanelTest extends TestCase
         $this->assertNull($slide->mobile_image);
         $this->assertStringStartsWith('hero/', $slide->image);
     }
+
+    public function test_a_homepage_slide_can_be_hidden_on_phones(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin);
+        $this->get('/admin/homepage-slides/create')->assertSee('Hide on phones');
+        $this->post('/admin/homepage-slides', ['title' => 'Desktop only', 'is_active' => '1', 'hide_on_mobile' => '1', 'image_file' => UploadedFile::fake()->image('a.jpg', 1600, 900)])->assertRedirect();
+        $this->getJson('/api/site')->assertJsonFragment(['hide_on_mobile' => true]);
+        $slide = \App\Models\HeroSlide::latest('id')->first();
+        $this->put('/admin/homepage-slides/'.$slide->id, ['title' => 'Desktop only'])->assertRedirect();
+        $this->assertFalse($slide->fresh()->hide_on_mobile);
+    }
 }

@@ -766,7 +766,7 @@
   // Slides from the store (Admin → Homepage slides), already escaped by the server; empty list = no banner.
   const heroSlides = () => {
     const api = window.AVYA_API && window.AVYA_API.site && window.AVYA_API.site.slides;
-    if (api) return api.map(s => ({ img: s.image, mobile: s.mobile_image, photoOnly: !!s.photo_only, kicker: s.kicker, title: s.title, text: s.text, ctas: s.buttons }));
+    if (api) return api.filter(s => !(s.hide_on_mobile && window.matchMedia('(max-width: 760px)').matches)).map(s => ({ img: s.image, mobile: s.mobile_image, photoOnly: !!s.photo_only, kicker: s.kicker, title: s.title, text: s.text, ctas: s.buttons }));
     return fallbackSlides().map(s => ({ img: HERO_IMG(s.img + '.webp'), mobile: HERO_IMG(s.img + '-m.webp'), kicker: s.kicker, title: s.title, text: s.text, ctas: s.ctas }));
   };
   let heroAt = 0;

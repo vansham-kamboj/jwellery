@@ -25,6 +25,15 @@
             <p class="muted">To offer a “photo only” slide, press “Run database updates” on the Settings page first.</p>
         @endif
 
+        @if (Schema::hasColumn('hero_slides', 'hide_on_mobile'))
+            <section class="card card-pad grid" style="gap:10px">
+                <label class="check"><input type="checkbox" name="hide_on_mobile" value="1" @checked(old('hide_on_mobile', $slide->hide_on_mobile))> <b>Hide on phones</b> — show this slide only on computers and tablets</label>
+                <span class="hint">On a phone this slide is skipped completely (no picture, no dot). Visitors on computers still see it.</span>
+            </section>
+        @else
+            <p class="muted">To offer “Hide on phones”, press “Run database updates” on the Settings page first.</p>
+        @endif
+
         <div class="split" id="slide-text">
             <section class="card card-pad grid" style="gap:16px">
                 <h3>Text</h3>

@@ -100,7 +100,8 @@ class HeroSlideController extends Controller
             'button_two_link' => $d['button_two_link'] ?? null,
             'sort_order' => $d['sort_order'] ?? 0,
             'is_active' => $request->boolean('is_active'),
-        ] + (Schema::hasColumn('hero_slides', 'photo_only') ? ['photo_only' => $request->boolean('photo_only')] : []))->save();
+        ] + (Schema::hasColumn('hero_slides', 'photo_only') ? ['photo_only' => $request->boolean('photo_only')] : [])
+            + (Schema::hasColumn('hero_slides', 'hide_on_mobile') ? ['hide_on_mobile' => $request->boolean('hide_on_mobile')] : []))->save();
 
         return $slide;
     }

@@ -10,10 +10,10 @@ class HeroSlide extends Model
     protected $fillable = [
         'image', 'mobile_image', 'kicker', 'title', 'text',
         'button_one_label', 'button_one_link', 'button_two_label', 'button_two_link',
-        'is_active', 'photo_only', 'sort_order',
+        'is_active', 'photo_only', 'hide_on_mobile', 'sort_order',
     ];
 
-    protected $casts = ['is_active' => 'boolean', 'photo_only' => 'boolean'];
+    protected $casts = ['is_active' => 'boolean', 'photo_only' => 'boolean', 'hide_on_mobile' => 'boolean'];
 
     /** Slides shown on the home page, in the order the admin set. */
     public static function visibleList(): Collection
@@ -27,7 +27,7 @@ class HeroSlide extends Model
         // Photo-only slide: just the picture, nothing written or drawn over it.
         if ($this->photo_only) {
             return ['id' => $this->id, 'image' => self::url($this->image), 'mobile_image' => self::url($this->mobile_image ?: $this->image),
-                'photo_only' => true, 'kicker' => '', 'title' => '', 'text' => '', 'buttons' => []];
+                'photo_only' => true, 'hide_on_mobile' => (bool) $this->hide_on_mobile, 'kicker' => '', 'title' => '', 'text' => '', 'buttons' => []];
         }
         $buttons = collect([[$this->button_one_label, $this->button_one_link], [$this->button_two_label, $this->button_two_link]])
             ->filter(fn ($b) => filled($b[0]) && filled($b[1]))
@@ -37,6 +37,7 @@ class HeroSlide extends Model
         return [
             'id' => $this->id,
             'photo_only' => false,
+            'hide_on_mobile' => (bool) $this->hide_on_mobile,
             'image' => self::url($this->image),
             'mobile_image' => self::url($this->mobile_image ?: $this->image),
             'kicker' => e((string) $this->kicker),
