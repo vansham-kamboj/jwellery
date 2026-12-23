@@ -51,6 +51,7 @@
 
                 <label class="field"><span>Phone photo (optional)</span><input type="file" name="mobile_file" data-max-mb="8" accept="image/jpeg,image/png,image/webp">@error('mobile_file')<span class="err">{{ $message }}</span>@enderror<span class="hint">A tall crop for phones, about <b>9:16</b> (for example 1080 × 1920 px). If you leave it empty, the main photo is used.</span></label>
                 @if ($editing && $slide->mobile_image)
+                    <div class="grid" style="gap:6px"><span class="muted">Current phone photo</span><img src="{{ $photoUrl($slide->mobile_image) }}" alt="" style="width:100%;max-width:180px;border-radius:8px"></div>
                     <label class="check"><input type="checkbox" name="remove_mobile" value="1"> Remove the phone photo</label>
                 @endif
             </section>

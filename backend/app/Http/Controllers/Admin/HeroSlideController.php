@@ -76,6 +76,10 @@ class HeroSlideController extends Controller
         if ($request->hasFile('image_file')) {
             $this->removeUploads($slide, ['image']);
             $slide->image = $optimizer->store($request->file('image_file'), 'hero', self::MAX_SIDE);
+            // A new main photo must not keep the old built-in phone picture of the slide it replaces.
+            if (! $request->hasFile('mobile_file') && str_starts_with((string) $slide->mobile_image, 'assets/')) {
+                $slide->mobile_image = null;
+            }
         }
         if ($request->hasFile('mobile_file')) {
             $this->removeUploads($slide, ['mobile_image']);

@@ -353,4 +353,15 @@ class AdminPanelTest extends TestCase
         $this->post('/admin/homepage-bullion/reset')->assertRedirect();
         $this->getJson('/api/site')->assertJsonPath('bullion.show', true)->assertJsonPath('bullion.label', 'Gold &amp; silver bullion');
     }
+
+    public function test_replacing_a_slide_photo_drops_its_old_built_in_phone_photo(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin);
+        $slide = \App\Models\HeroSlide::create(['image' => 'assets/web/hero/diwali.webp', 'mobile_image' => 'assets/web/hero/diwali-m.webp', 'title' => 'Old', 'is_active' => true, 'sort_order' => 1]);
+        $this->put('/admin/homepage-slides/'.$slide->id, ['title' => 'Old', 'image_file' => UploadedFile::fake()->image('new.jpg', 1600, 900)])->assertRedirect();
+        $slide->refresh();
+        $this->assertNull($slide->mobile_image);
+        $this->assertStringStartsWith('hero/', $slide->image);
+    }
 }
